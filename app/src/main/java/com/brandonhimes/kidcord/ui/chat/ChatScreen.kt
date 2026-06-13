@@ -2,6 +2,7 @@ package com.brandonhimes.kidcord.ui.chat
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,18 +21,23 @@ fun ChatScreen(
 ) {
     val connectionStatus by viewModel.connectionStatus.collectAsStateWithLifecycle()
 
-    val statusText =
-        when (val status = connectionStatus) {
-            is ConnectionStatus.Connected -> stringResource(R.string.chat_status_connected)
-            is ConnectionStatus.Connecting -> stringResource(R.string.chat_status_connecting)
-            is ConnectionStatus.Disconnected -> stringResource(R.string.chat_status_disconnected)
-            is ConnectionStatus.Error -> stringResource(R.string.chat_status_error, status.message)
-        }
-
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = stringResource(R.string.chat_status_label, statusText))
+        when (val status = connectionStatus) {
+            is ConnectionStatus.Connected -> {
+                Text(text = stringResource(R.string.chat_status_connected))
+            }
+            is ConnectionStatus.Connecting -> {
+                CircularProgressIndicator()
+            }
+            is ConnectionStatus.Disconnected -> {
+                Text(text = stringResource(R.string.chat_status_disconnected))
+            }
+            is ConnectionStatus.Error -> {
+                Text(text = stringResource(R.string.chat_status_error, status.message))
+            }
+        }
     }
 }
