@@ -19,60 +19,87 @@ interface DiscordRepository {
     val connectionStatus: Flow<ConnectionStatus>
     val incomingMessages: Flow<Message>
 
-    suspend fun fetchHistory(config: DiscordConfig, limit: Int = 50): List<Message>
-    suspend fun sendMessage(config: DiscordConfig, content: String, username: String)
-    fun isSentByMe(config: DiscordConfig, message: Message): Boolean
+    suspend fun fetchHistory(
+        config: DiscordConfig,
+        limit: Int = 50,
+    ): List<Message>
+
+    suspend fun sendMessage(
+        config: DiscordConfig,
+        content: String,
+        username: String,
+    )
+
+    fun isSentByMe(
+        config: DiscordConfig,
+        message: Message,
+    ): Boolean
 }
 
 @Singleton
-class DiscordRepositoryImpl @Inject constructor(
-    private val kordManager: KordManager
-) : DiscordRepository {
+class DiscordRepositoryImpl
+    @Inject
+    constructor(
+        private val kordManager: KordManager,
+    ) : DiscordRepository {
+        override val connectionStatus: Flow<ConnectionStatus> = kordManager.connectionStatus
 
-    override val connectionStatus: Flow<ConnectionStatus> = kordManager.connectionStatus
+        @OptIn(ExperimentalCoroutinesApi::class)
+        override val incomingMessages: Flow<Message> =
+            kordManager.connectionStatus
+                .flatMapLatest { status ->
+                    val kord = kordManager.kord
+                    if (status is ConnectionStatus.Connected && kord != null) {
+                        kord.events
+                            .filterIsInstance<MessageCreateEvent>()
+                            .map { it.message }
+                    } else {
+                        emptyFlow()
+                    }
+                }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    override val incomingMessages: Flow<Message> = kordManager.connectionStatus
-        .flatMapLatest { status ->
-            val kord = kordManager.kord
-            if (status is ConnectionStatus.Connected && kord != null) {
-                kord.events
-                    .filterIsInstance<MessageCreateEvent>()
-                    .map { it.message }
-            } else {
-                emptyFlow()
+        override suspend fun fetchHistory(
+            config: DiscordConfig,
+            limit: Int,
+        ): List<Message> {
+            val activeKord = kordManager.kord ?: return emptyList()
+            val channelId = config.channelId ?: return emptyList()
+
+            return try {
+                val channel = MessageChannelBehavior(channelId, activeKord)
+                channel.messages
+                    .take(limit)
+                    .toList()
+                    .reversed()
+            } catch (e: Exception) {
+                emptyList()
             }
         }
 
-    override suspend fun fetchHistory(config: DiscordConfig, limit: Int): List<Message> {
-        val activeKord = kordManager.kord ?: return emptyList()
-        val channelId = config.channelId ?: return emptyList()
-        
-        return try {
-            val channel = MessageChannelBehavior(channelId, activeKord)
-            channel.messages.take(limit).toList().reversed()
-        } catch (e: Exception) {
-            emptyList()
-        }
-    }
+        override suspend fun sendMessage(
+            config: DiscordConfig,
+            content: String,
+            username: String,
+        ) {
+            val activeKord = kordManager.kord ?: return
+            val webhookId = config.webhookId ?: return
+            val webhookToken = config.webhookToken ?: return
 
-    override suspend fun sendMessage(config: DiscordConfig, content: String, username: String) {
-        val activeKord = kordManager.kord ?: return
-        val webhookId = config.webhookId ?: return
-        val webhookToken = config.webhookToken ?: return
-
-        try {
-            activeKord.rest.webhook.executeWebhook(webhookId, webhookToken) {
-                this.content = content
-                this.username = username
+            try {
+                activeKord.rest.webhook.executeWebhook(webhookId, webhookToken) {
+                    this.content = content
+                    this.username = username
+                }
+            } catch (e: Exception) {
+                // Log error
             }
-        } catch (e: Exception) {
-            // Log error
+        }
+
+        override fun isSentByMe(
+            config: DiscordConfig,
+            message: Message,
+        ): Boolean {
+            val myWebhookId = config.webhookId ?: return false
+            return message.webhookId == myWebhookId
         }
     }
-
-    override fun isSentByMe(config: DiscordConfig, message: Message): Boolean {
-        val myWebhookId = config.webhookId ?: return false
-        return message.webhookId == myWebhookId
-    }
-}

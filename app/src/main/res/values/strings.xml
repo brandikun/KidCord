@@ -1,3 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">KidCord</string>
+
+    <!-- Setup Screen -->
+    <string name="setup_title">Parental Setup</string>
+    <string name="setup_bot_token_label">Discord Bot Token</string>
+    <string name="setup_webhook_url_label">Webhook URL</string>
+    <string name="setup_channel_id_label">Target Channel ID</string>
+    <string name="setup_save_button">Save &amp; Connect</string>
+
+    <!-- Chat Screen -->
+    <string name="chat_screen_title">Chat Screen</string>
+    <string name="chat_status_label">Status: %1$s</string>
+    <string name="chat_status_connected">Connected</string>
+    <string name="chat_status_connecting">Connecting…</string>
+    <string name="chat_status_disconnected">Disconnected</string>
+    <string name="chat_status_error">Error: %1$s</string>
+
+    <!-- Error Messages -->
+    <string name="error_initialization_failed">Initialization failed</string>
+    <string name="error_unknown">Unknown error</string>
 </resources>

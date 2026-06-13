@@ -13,6 +13,6 @@ fun Credentials.toDomainModel(): DiscordConfig {
         channelId = channelId.takeIf { it.isNotBlank() }?.let { Snowflake(it) },
         webhookId = webhookId,
         webhookToken = webhookToken,
-        isValid = isValid
+        isValid = isValid,
     )
 }

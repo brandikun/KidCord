@@ -2,40 +2,28 @@ package com.brandonhimes.kidcord.ui.splash
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.brandonhimes.kidcord.data.SecurityRepository
+import com.brandonhimes.kidcord.domain.usecase.GetDiscordConfigUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 @HiltViewModel
-class SplashViewModel @Inject constructor(
-    private val securityRepository: SecurityRepository
-) : ViewModel() {
-
-    private val _navigationEvent = MutableSharedFlow<SplashNavigation>(extraBufferCapacity = 1)
-    val navigationEvent: SharedFlow<SplashNavigation> = _navigationEvent.asSharedFlow()
-
-    init {
-        checkCredentials()
+class SplashViewModel
+    @Inject
+    constructor(
+        getDiscordConfigUseCase: GetDiscordConfigUseCase,
+    ) : ViewModel() {
+        val navigationState: StateFlow<SplashNavigation?> =
+            getDiscordConfigUseCase()
+                .map { if (it.isValid) SplashNavigation.ToChat else SplashNavigation.ToSetup }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     }
-
-    private fun checkCredentials() {
-        viewModelScope.launch {
-            val credentials = securityRepository.credentials.first()
-            if (credentials.isValid) {
-                _navigationEvent.emit(SplashNavigation.ToChat)
-            } else {
-                _navigationEvent.emit(SplashNavigation.ToSetup)
-            }
-        }
-    }
-}
 
 sealed interface SplashNavigation {
     data object ToSetup : SplashNavigation
+
     data object ToChat : SplashNavigation
 }

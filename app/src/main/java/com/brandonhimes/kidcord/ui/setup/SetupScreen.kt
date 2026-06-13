@@ -21,13 +21,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.brandonhimes.kidcord.R
 
 @Composable
 fun SetupScreen(
     onSetupComplete: () -> Unit,
+    modifier: Modifier = Modifier,
     viewModel: SetupViewModel = hiltViewModel(),
 ) {
     var botToken by remember { mutableStateOf("") }
@@ -50,7 +53,7 @@ fun SetupScreen(
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
-            text = "Parental Setup",
+            text = stringResource(R.string.setup_title),
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.padding(bottom = 24.dp),
         )
@@ -58,7 +61,7 @@ fun SetupScreen(
         OutlinedTextField(
             value = botToken,
             onValueChange = { botToken = it },
-            label = { Text("Discord Bot Token") },
+            label = { Text(stringResource(R.string.setup_bot_token_label)) },
             modifier = Modifier.fillMaxWidth(),
             visualTransformation = PasswordVisualTransformation(),
         )
@@ -68,7 +71,7 @@ fun SetupScreen(
         OutlinedTextField(
             value = webhookUrl,
             onValueChange = { webhookUrl = it },
-            label = { Text("Webhook URL") },
+            label = { Text(stringResource(R.string.setup_webhook_url_label)) },
             modifier = Modifier.fillMaxWidth(),
             visualTransformation = PasswordVisualTransformation(),
         )
@@ -78,7 +81,7 @@ fun SetupScreen(
         OutlinedTextField(
             value = channelId,
             onValueChange = { channelId = it },
-            label = { Text("Target Channel ID") },
+            label = { Text(stringResource(R.string.setup_channel_id_label)) },
             modifier = Modifier.fillMaxWidth(),
         )
 
@@ -91,7 +94,7 @@ fun SetupScreen(
             modifier = Modifier.fillMaxWidth(),
             enabled = botToken.isNotBlank() && webhookUrl.isNotBlank() && channelId.isNotBlank(),
         ) {
-            Text("Save & Connect")
+            Text(stringResource(R.string.setup_save_button))
         }
     }
 }

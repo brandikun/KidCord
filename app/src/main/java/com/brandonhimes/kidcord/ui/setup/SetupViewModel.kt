@@ -3,7 +3,7 @@ package com.brandonhimes.kidcord.ui.setup
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.brandonhimes.kidcord.data.Credentials
-import com.brandonhimes.kidcord.data.SecurityRepository
+import com.brandonhimes.kidcord.domain.usecase.SaveCredentialsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -12,22 +12,28 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class SetupViewModel @Inject constructor(
-    private val securityRepository: SecurityRepository
-) : ViewModel() {
+class SetupViewModel
+    @Inject
+    constructor(
+        private val saveCredentialsUseCase: SaveCredentialsUseCase,
+    ) : ViewModel() {
+        private val _setupComplete = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+        val setupComplete: SharedFlow<Unit> = _setupComplete.asSharedFlow()
 
-    private val _setupComplete = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
-    val setupComplete: SharedFlow<Unit> = _setupComplete.asSharedFlow()
-
-    fun saveCredentials(botToken: String, webhookUrl: String, channelId: String) {
-        viewModelScope.launch {
-            val credentials = Credentials(
-                botToken = botToken,
-                webhookUrl = webhookUrl,
-                channelId = channelId
-            )
-            securityRepository.saveCredentials(credentials)
-            _setupComplete.emit(Unit)
+        fun saveCredentials(
+            botToken: String,
+            webhookUrl: String,
+            channelId: String,
+        ) {
+            viewModelScope.launch {
+                val credentials =
+                    Credentials(
+                        botToken = botToken,
+                        webhookUrl = webhookUrl,
+                        channelId = channelId,
+                    )
+                saveCredentialsUseCase(credentials)
+                _setupComplete.emit(Unit)
+            }
         }
     }
-}

@@ -4,8 +4,8 @@ import dev.kord.common.entity.Snowflake
 
 data class DiscordConfig(
     val botToken: String,
-    val channelId: Snowflake,
+    val channelId: Snowflake?,
     val webhookId: Snowflake?,
     val webhookToken: String?,
-    val isValid: Boolean
+    val isValid: Boolean,
 )

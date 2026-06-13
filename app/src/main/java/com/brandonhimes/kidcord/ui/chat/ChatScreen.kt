@@ -7,28 +7,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.brandonhimes.kidcord.R
 import com.brandonhimes.kidcord.data.ConnectionStatus
-import com.brandonhimes.kidcord.ui.chat.ChatViewModel
 
 @Composable
 fun ChatScreen(
-    viewModel: ChatViewModel = hiltViewModel()
+    modifier: Modifier = Modifier,
+    viewModel: ChatViewModel = hiltViewModel(),
 ) {
     val connectionStatus by viewModel.connectionStatus.collectAsStateWithLifecycle()
-    
-    val statusText = when (connectionStatus) {
-        is ConnectionStatus.Connected -> "Connected"
-        is ConnectionStatus.Connecting -> "Connecting..."
-        is ConnectionStatus.Disconnected -> "Disconnected"
-        is ConnectionStatus.Error -> "Error: ${connectionStatus.message}"
-    }
+
+    val statusText =
+        when (val status = connectionStatus) {
+            is ConnectionStatus.Connected -> stringResource(R.string.chat_status_connected)
+            is ConnectionStatus.Connecting -> stringResource(R.string.chat_status_connecting)
+            is ConnectionStatus.Disconnected -> stringResource(R.string.chat_status_disconnected)
+            is ConnectionStatus.Error -> stringResource(R.string.chat_status_error, status.message)
+        }
 
     Box(
         modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
     ) {
-        Text(text = "Chat Screen - Status: $statusText")
+        Text(text = stringResource(R.string.chat_status_label, statusText))
     }
 }

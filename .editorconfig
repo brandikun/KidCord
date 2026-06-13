@@ -1,7 +1,7 @@
 [*.{kt,kts}]
 # Compose Naming Convention Support
 # Standard naming rule should ignore functions annotated with @Composable
-ktlint_function_naming_ignore_when_annotated_with = Composable
+ktlint_function_naming_ignore_when_annotated_with = Composable, Test, Preview
 
 # General Kotlin Formatting
 indent_size = 4
