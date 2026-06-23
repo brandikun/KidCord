@@ -6,9 +6,13 @@ import kotlinx.serialization.Serializable
 data class Credentials(
     val botToken: String,
     val webhookUrl: String,
-    val channelId: String
+    val channelId: String,
+    val displayName: String = ""
 ) {
-    val isValid: Boolean get() = botToken.isNotBlank() && webhookUrl.isNotBlank() && channelId.isNotBlank()
+    val isValid: Boolean get() = botToken.isNotBlank() &&
+        webhookUrl.isNotBlank() &&
+        channelId.isNotBlank() &&
+        displayName.isNotBlank()
 }
 
 sealed class ConnectionStatus {

@@ -24,6 +24,7 @@ class SetupViewModel
             botToken: String,
             webhookUrl: String,
             channelId: String,
+            displayName: String,
         ) {
             viewModelScope.launch {
                 val credentials =
@@ -31,9 +32,23 @@ class SetupViewModel
                         botToken = botToken,
                         webhookUrl = webhookUrl,
                         channelId = channelId,
+                        displayName = displayName,
                     )
                 saveCredentialsUseCase(credentials)
                 _setupComplete.emit(Unit)
+            }
+        }
+
+        fun clearCredentials() {
+            viewModelScope.launch {
+                saveCredentialsUseCase(
+                    Credentials(
+                        botToken = "",
+                        webhookUrl = "",
+                        channelId = "",
+                        displayName = ""
+                    )
+                )
             }
         }
     }

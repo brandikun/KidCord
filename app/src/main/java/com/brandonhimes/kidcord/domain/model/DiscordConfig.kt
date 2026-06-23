@@ -7,5 +7,6 @@ data class DiscordConfig(
     val channelId: Snowflake?,
     val webhookId: Snowflake?,
     val webhookToken: String?,
+    val displayName: String = "",
     val isValid: Boolean,
 )

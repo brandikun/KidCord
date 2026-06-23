@@ -1,5 +1,6 @@
 package com.brandonhimes.kidcord.data
 
+import android.util.Log
 import com.brandonhimes.kidcord.domain.model.DiscordConfig
 import dev.kord.core.behavior.channel.MessageChannelBehavior
 import dev.kord.core.entity.Message
@@ -66,12 +67,16 @@ class DiscordRepositoryImpl
             val channelId = config.channelId ?: return emptyList()
 
             return try {
+                Log.d("DiscordRepository", "Fetching history for channel: $channelId")
                 val channel = MessageChannelBehavior(channelId, activeKord)
-                channel.messages
+                val messages = channel.messages
                     .take(limit)
                     .toList()
                     .reversed()
+                Log.d("DiscordRepository", "Fetched ${messages.size} messages")
+                messages
             } catch (e: Exception) {
+                Log.e("DiscordRepository", "Error fetching history: ${e.message}", e)
                 emptyList()
             }
         }

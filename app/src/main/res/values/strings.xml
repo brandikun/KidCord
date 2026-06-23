@@ -7,7 +7,9 @@
     <string name="setup_bot_token_label">Discord Bot Token</string>
     <string name="setup_webhook_url_label">Webhook URL</string>
     <string name="setup_channel_id_label">Target Channel ID</string>
+    <string name="setup_display_name_label">Child\'s Display Name</string>
     <string name="setup_save_button">Save &amp; Connect</string>
+    <string name="setup_clear_button">Clear Credentials (TEST ONLY)</string>
 
     <!-- Chat Screen -->
     <string name="chat_screen_title">Chat Screen</string>

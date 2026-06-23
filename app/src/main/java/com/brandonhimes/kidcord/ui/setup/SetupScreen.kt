@@ -36,6 +36,7 @@ fun SetupScreen(
     var botToken by remember { mutableStateOf("") }
     var webhookUrl by remember { mutableStateOf("") }
     var channelId by remember { mutableStateOf("") }
+    var displayName by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         viewModel.setupComplete.collect {
@@ -59,11 +60,22 @@ fun SetupScreen(
         )
 
         OutlinedTextField(
+            value = displayName,
+            onValueChange = { displayName = it },
+            label = { Text(stringResource(R.string.setup_display_name_label)) },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        OutlinedTextField(
             value = botToken,
             onValueChange = { botToken = it },
             label = { Text(stringResource(R.string.setup_bot_token_label)) },
             modifier = Modifier.fillMaxWidth(),
             visualTransformation = PasswordVisualTransformation(),
+            singleLine = true,
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -74,6 +86,7 @@ fun SetupScreen(
             label = { Text(stringResource(R.string.setup_webhook_url_label)) },
             modifier = Modifier.fillMaxWidth(),
             visualTransformation = PasswordVisualTransformation(),
+            singleLine = true,
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -83,18 +96,34 @@ fun SetupScreen(
             onValueChange = { channelId = it },
             label = { Text(stringResource(R.string.setup_channel_id_label)) },
             modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
         )
 
         Spacer(modifier = Modifier.height(32.dp))
 
         Button(
             onClick = {
-                viewModel.saveCredentials(botToken, webhookUrl, channelId)
+                viewModel.saveCredentials(botToken, webhookUrl, channelId, displayName)
             },
             modifier = Modifier.fillMaxWidth(),
-            enabled = botToken.isNotBlank() && webhookUrl.isNotBlank() && channelId.isNotBlank(),
+            enabled = botToken.isNotBlank() &&
+                webhookUrl.isNotBlank() &&
+                channelId.isNotBlank() &&
+                displayName.isNotBlank(),
         ) {
             Text(stringResource(R.string.setup_save_button))
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Button(
+            onClick = { viewModel.clearCredentials() },
+            modifier = Modifier.fillMaxWidth(),
+            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.error
+            )
+        ) {
+            Text(stringResource(R.string.setup_clear_button))
         }
     }
 }

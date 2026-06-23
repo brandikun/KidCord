@@ -31,7 +31,12 @@ class SecurityRepository
                         aead = aead,
                         wrappedSerializer = JsonSerializer(
                             Credentials.serializer(),
-                            Credentials(botToken = "", webhookUrl = "", channelId = "")
+                            Credentials(
+                                botToken = "",
+                                webhookUrl = "",
+                                channelId = "",
+                                displayName = ""
+                            )
                         ),
                         associatedData = ASSOCIATED_DATA.encodeToByteArray(),
                     ),
